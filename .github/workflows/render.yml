@@ -1,0 +1,66 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      scene: { description: "scene script in blender/", default: "scene_test.py" }
+      frames: { description: "total frames", default: "150" }
+  push:
+    branches: [main]
+    paths: ["blender/**", ".github/workflows/render.yml"]
+
+permissions:
+  contents: write
+
+env:
+  SCENE: ${{ github.event.inputs.scene || 'scene_test.py' }}
+  FRAMES: ${{ github.event.inputs.frames || '150' }}
+  BLENDER_URL: https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
+
+jobs:
+  chunk:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: { part: [0, 1, 2, 3, 4] }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Blender
+        id: cache
+        uses: actions/cache@v4
+        with: { path: blender-bin, key: blender-4.2.3 }
+      - name: Get Blender
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir blender-bin && curl -sL "$BLENDER_URL" | tar -xJ -C blender-bin --strip-components=1
+      - name: Libs
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libxrender1 libxxf86vm1 libxfixes3 libsm6 libgl1 libegl1 > /dev/null
+      - name: Render chunk
+        run: |
+          N=5; P=${{ matrix.part }}
+          S=$(( FRAMES * P / N + 1 )); E=$(( FRAMES * (P + 1) / N ))
+          echo "frames $S-$E"; nproc
+          ./blender-bin/blender -b -P "blender/$SCENE" -- $S $E frames 2>&1 | grep -E "Fra:|Error|Traceback|Saved" | tail -40
+          ls frames | wc -l
+      - uses: actions/upload-artifact@v4
+        with: { name: "frames-${{ matrix.part }}", path: frames, retention-days: 2 }
+
+  assemble:
+    needs: chunk
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "frames-*", path: frames, merge-multiple: true }
+      - name: Encode
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          ls frames | head -3; ls frames | wc -l
+          name="${SCENE%.py}"
+          ffmpeg -loglevel error -y -framerate 30 -start_number 1 -i frames/f_%04d.jpg -c:v libx264 -crf 18 -preset medium -pix_fmt yuv420p "$name.mp4"
+          git fetch origin renders || true
+          git checkout -B renders
+          git rm -rq --cached . > /dev/null
+          mkdir -p out && mv "$name.mp4" out/
+          git add -f out/"$name.mp4"
+          git -c user.name=render-bot -c user.email=render-bot@users.noreply.github.com commit -qm "render $name $(date -u +%F_%H%M)"
+          git push -f origin renders

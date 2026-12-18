@@ -6,6 +6,7 @@ def reset():
 
 _mats = {}
 def mat(rgb, rough=0.45, emit=0.0, name=None):
+    rgb = tuple(c ** 2.2 for c in rgb)   # sRGB -> linear, kraeftigere Farben
     key = (tuple(round(c, 3) for c in rgb), rough, emit)
     if key in _mats: return _mats[key]
     m = bpy.data.materials.new(name or f"m{len(_mats)}"); m.use_nodes = True
@@ -124,12 +125,15 @@ def setup_render(res=(1080, 1920), samples=24, engine="CYCLES"):
     sc.cycles.samples = samples; sc.cycles.use_denoising = True; sc.cycles.device = "CPU"
     sc.cycles.max_bounces = 4; sc.cycles.diffuse_bounces = 2; sc.cycles.glossy_bounces = 1; sc.cycles.transparent_max_bounces = 4
     sc.render.use_persistent_data = True
-    sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Medium High Contrast"
+    sc.view_settings.view_transform = "AgX"; sc.view_settings.look = "AgX - Punchy"
     sc.render.image_settings.file_format = "JPEG"; sc.render.image_settings.quality = 92
 
 def world(rgb=(0.55, 0.75, 1.0), strength=1.0):
+    """returns the Background node (keyframable)."""
     w = bpy.data.worlds.new("W"); bpy.context.scene.world = w; w.use_nodes = True
+    rgb = tuple(c ** 2.2 for c in rgb)
     bg = w.node_tree.nodes["Background"]; bg.inputs["Color"].default_value = (*rgb, 1); bg.inputs["Strength"].default_value = strength
+    return bg
 
 def sun(rot=(math.radians(50), 0, math.radians(35)), energy=3.5, angle=3.0, rgb=(1.0, 0.95, 0.85)):
     d = bpy.data.lights.new("Sun", "SUN"); d.energy = energy; d.angle = math.radians(angle); d.color = rgb

@@ -2,8 +2,8 @@ name: render
 on:
   workflow_dispatch:
     inputs:
-      scene: { description: "scene script in blender/", default: "scene_wunder.py" }
-      frames: { description: "total frames", default: "700" }
+      scene: { description: "scene script in blender/", default: "scene_wunder2.py" }
+      frames: { description: "total frames", default: "1330" }
   push:
     branches: [main]
     paths: ["blender/**", ".github/workflows/render.yml"]
@@ -12,8 +12,9 @@ permissions:
   contents: write
 
 env:
-  SCENE: ${{ github.event.inputs.scene || 'scene_wunder.py' }}
-  FRAMES: ${{ github.event.inputs.frames || '700' }}
+  SCENE: ${{ github.event.inputs.scene || 'scene_wunder2.py' }}
+  FRAMES: ${{ github.event.inputs.frames || '1330' }}
+  FPS: 30
   BLENDER_URL: https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz
 
 jobs:

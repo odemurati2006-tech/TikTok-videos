@@ -197,8 +197,8 @@ def bild5(f):
     sg.location=(r*math.cos(ph),r*math.sin(ph),(R+T/2)*math.sin(th)-.01+1.6*weg);sg.rotation_euler=(math.radians(84),0,ph+math.pi)
     for c in sg.children:show(c,f<62)
     X['st'].bild(f);blick=ss(52,62,f)
-    a=(f-56)/98*5.2*2*math.pi;setz(X['hund'],-.38,-3.15,125);pose(X['hund'],f,look=(.35*math.sin(f*.12),0,.15+.45*ss(60,150,f)),kopf=(-14*ss(60,150,f),0,0),wag=1);fertig(X['hund'])
-    k=ss(0,1,f/D[5]);w=math.radians(-112+25*k);r=6.0-.1*k;p=(r*math.cos(w),r*math.sin(w),1.7+1.2*k);kam(p,p,0,(-.15+.1*k,-.5,.55+.25*k),(0,0,0),32)
+    a=(f-56)/98*5.2*2*math.pi;setz(X['hund'],-.62,-3.15,125);pose(X['hund'],f,look=(.35*math.sin(f*.12),0,.15+.45*ss(60,150,f)),kopf=(-14*ss(60,150,f),0,0),wag=1);fertig(X['hund'])
+    k=ss(0,1,f/D[5]);w=math.radians(-112+25*k);r=6.0-.1*k;p=(r*math.cos(w),r*math.sin(w),1.7+1.2*k);kam(p,p,0,(.12-.12*k,-.5,.55+.25*k),(0,0,0),32)
 # ---- 6 Schlussstein
 def bau6():
     random.seed(4);X['stein']=G['igloo'](schale=False);X['c']=mitte(X['stein']);X['st']=Staub(6)
@@ -285,7 +285,7 @@ def bild8(f):
 # ---- 9 Kaelte sammelt sich
 BL=(.03,.22,.85);WR=(1,.38,.08)
 def bau9():
-    r=schnitt(.8);X['kalt']=Luft('kalt',-1.62,3.4,0,.55,BL);X['atem']=Punkte(26,leucht('hauch',(.8,.9,1),.5),lambda sd,u:Vector((-.62-.35*u,.24+.05*math.sin(sd),.33+.35*u*u+.05*math.sin(sd*3))),4,(26,38),(.008,.02))
+    r=schnitt(.8);X['kalt']=Luft('kalt',-1.62,3.4,0,.55,BL);X['atem']=Punkte(26,leucht('hauch',(.8,.9,1),.5),lambda sd,u:Vector((-.62-.35*u,.24+.05*math.sin(sd),.33+.35*u*u+.05*math.sin(sd*3))),4,(26,38),(.004,.010))
     def b(sd,u):
         q=random.Random(int(sd*7));x=3.3-4.6*u;return Vector((x+q.uniform(-.2,.2),q.uniform(.0,.35),.08+q.uniform(0,.28)+.03*math.sin(u*9+sd)))
     X['pk']=Punkte(90,leucht('frost',(.25,.55,1),1.6),b,8,(70,120),(.005,.011));return r
@@ -296,7 +296,7 @@ def bild9(f):
     k=ss(6,75,f);a,p=kaltprofil(.08+.50*k,.50*k);X['kalt'].bild(a,p);X['pk'].bild(f,k);X['atem'].bild(f,1)
     for l in X['K']:l.data.energy=0
     X['K'][0].location=(.4,-.2,.25);X['K'][0].data.energy=2.2*k;X['fm'].default_value=22-8*k;X['L1'].data.energy=12-4*k
-    liegen(f,zitter=.3+.9*k,wag=0,look=(.1,.1,-.10-.1*k),zu=.25*k);q=ss(0,1,f/D[9]);kam((.30,-6.9,1.05),(-.02,-4.3,.72),q,(.35,0,.80),(-.10,0,.45),41)
+    liegen(f,zitter=.3+.9*k,wag=0,look=(.1,.1,-.10-.1*k),zu=.25*k);q=ss(0,1,f/D[9]);kam((.10,-5.4,.95),(-.28,-2.9,.52),q,(.15,0,.72),(-.30,0,.36),41)
 # ---- 10 Eingang tiefer graben
 def bau10():
     r=bau9();X['sp']=spaten((1,0,1),(0,0,0));X['st']=Staub(10);rr=random.Random(2);X['br']=[]
@@ -333,7 +333,7 @@ def bild11(f):
     grubbild(.35+.33*k);w=ss(30,95,f);X['wa'].bild(lambda b:.30*w*ss(.05,1.5,b.z+.25*w));X['pk'].bild(f,1-.65*ss(60,110,f));X['pw'].bild(f,w)
     for l in X['K']:l.data.energy=2+2.5*k
     X['L1'].data.energy=8+9*w;X['L2'].data.energy=5+4*w
-    liegen(f,zitter=.6*(1-ss(10,60,f)),wag=ss(80,95,f)*.8,look=(.1+.2*w,0,.05+.35*w),zu=0);q=ss(0,1,f/D[11]);kam((.80,-6.3,.85),(.30,-5.8,.90),q,(.85,0,.35),(.40,0,.55),41)
+    liegen(f,zitter=.6*(1-ss(10,60,f)),wag=ss(80,95,f)*.8,look=(.1+.2*w,0,.05+.35*w),zu=0);q=ss(0,1,f/D[11]);kam((.95,-5.0,.80),(.22,-4.7,.80),q,(.95,0,.18),(.25,0,.52),41)
 # ---- 12 schlechte Luft
 GR=(.34,.36,.20)
 def bau12():
@@ -347,7 +347,7 @@ def bild12(f):
     m=ss(4,80,f);grubbild(.62);X['wa'].bild(lambda b:.24*(1-m)*ss(.05,1.5,b.z+.25));miefbild(f,1.25*m)
     for l in X['K']:l.data.energy=4
     X['fm'].default_value=22-17*m;X['L1'].data.energy=(17-12*m)*(1+.25*m*noise.noise(Vector((f*.5,0,0))));X['L2'].data.energy=9-6*m
-    n=ss(20,85,f);liegen(f,atem=1+2.0*m,wag=0,look=(.1,0,.30-.75*n+.06*math.sin(f*.5)*m),zu=.75*ss(35,80,f)*(.8+.2*math.sin(f*.2)));q=ss(0,1,f/D[12]);kam((.25,-5.7,.9),(-.15,-3.8,.72),q,(.35,0,.58),(-.15,0,.52),41)
+    n=ss(20,85,f);liegen(f,atem=1+2.0*m,wag=0,look=(.1,0,.30-.75*n+.06*math.sin(f*.5)*m),zu=.75*ss(35,80,f)*(.8+.2*math.sin(f*.2)));q=ss(0,1,f/D[12]);kam((-.02,-4.3,.8),(-.34,-2.75,.52),q,(-.02,0,.60),(-.34,0,.38),41)
 # ---- 13 Luftloch
 AL=math.radians(127)
 def bau13():

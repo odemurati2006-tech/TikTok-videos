@@ -42,7 +42,7 @@ jobs:
       - name: Rechnen
         run: python iglu/rendern.py ${{ matrix.p }} 40 ${{ needs.vorbereiten.outputs.groesse }} ${{ needs.vorbereiten.outputs.spp }} ${{ needs.vorbereiten.outputs.schritt }} ${{ needs.vorbereiten.outputs.szenen }} 2>&1 | grep -vE "^(Fra:|Saved|Info)" ; exit ${PIPESTATUS[0]}
       - uses: actions/upload-artifact@v4
-        with: { name: "bilder-${{ matrix.p }}", path: iglu/fr, retention-days: 5 }
+        with: { name: "bilder-${{ matrix.p }}", path: iglu/fr, retention-days: 2 }
   film:
     needs: [vorbereiten, teil]
     runs-on: ubuntu-latest
@@ -57,7 +57,7 @@ jobs:
           ls fr | wc -l; ls -v fr/*.png | sed "s|.*|file '$PWD/&'|" > liste.txt
           st=${{ needs.vorbereiten.outputs.schritt }}; test -f iglu/ton.py && python3 iglu/ton.py ton.wav
           sed "s|$|\nduration $(python3 -c "print($st/24)")|" liste.txt > l2.txt
-          ffmpeg -loglevel error -y -r $(python3 -c "print(24/$st)") -f concat -safe 0 -i liste.txt -i ton.wav -r 24 -c:v libx264 -crf 17 -preset slow -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -movflags +faststart -shortest iglu_${{ needs.vorbereiten.outputs.name }}.mp4
+          ffmpeg -loglevel error -y -r $(python3 -c "print(24/$st)") -f concat -safe 0 -i liste.txt -i ton.wav -r 24 -c:v libx264 -crf 17 -maxrate 9M -bufsize 18M -preset slow -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:a aac -b:a 192k -movflags +faststart -shortest iglu_${{ needs.vorbereiten.outputs.name }}.mp4
           ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of csv=p=0 iglu_*.mp4
       - uses: actions/upload-artifact@v4
         with: { name: film, path: "iglu_*.mp4", retention-days: 14 }

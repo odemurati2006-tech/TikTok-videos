@@ -8,3 +8,5 @@
 - `scene.py` Grundszene, `film.py` Szenen 1 und 3–16, `clip.py` Szene 2 (Einsturz, Simulation gebacken in `sturz.npz`), `dog.py` Hund, `ton.py` Geräusche und Musik (selbst erzeugt)
 
 Hund: „Dog (Jack Russel)“ von OpenGameArt, CC0.
+
+**Stimme:** `stimme/adam.mp3` (ElevenLabs Adam, 505 Credits, von Ode freigegeben). `python3 ton.py ton.wav && python3 stimme.py ton.wav mix.wav` legt die Sätze auf die Szenen; danach `mix.wav` mit ffmpeg unter das Video legen.

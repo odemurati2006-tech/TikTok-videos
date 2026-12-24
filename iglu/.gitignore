@@ -1,0 +1,5 @@
+assets/
+fr/
+__pycache__/
+*.wav
+*.png

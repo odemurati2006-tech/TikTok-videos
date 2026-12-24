@@ -46,6 +46,7 @@ jobs:
   film:
     needs: [vorbereiten, teil]
     runs-on: ubuntu-latest
+    permissions: { contents: write }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -60,3 +61,8 @@ jobs:
           ffprobe -v error -show_entries stream=codec_name,width,height,nb_frames,duration -of csv=p=0 iglu_*.mp4
       - uses: actions/upload-artifact@v4
         with: { name: film, path: "iglu_*.mp4", retention-days: 14 }
+      - name: In Branch renders-iglu ablegen
+        run: |
+          mkdir -p /tmp/aus/out && cp iglu_*.mp4 /tmp/aus/out/ && cd /tmp/aus && git init -q -b renders-iglu && git add out
+          git -c user.name=render-bot -c user.email=render-bot@users.noreply.github.com commit -qm "Iglu-Video ${{ needs.vorbereiten.outputs.name }} $(date -u +%F_%H%M)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" renders-iglu

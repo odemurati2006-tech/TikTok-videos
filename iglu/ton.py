@@ -127,5 +127,5 @@ rev=lambda x,g:x+g*np.c_[fftconvolve(x[:,0],ir[:,0])[:n],fftconvolve(x[:,1],ir[:
 mu=rev(mu,.32);fx=rev(fx,.10)
 # Musik weicht Einsturz und Dachblock aus
 du=1-.75*np.exp(-((t-(ST[2]+1.7))/.8)**2)-.4*np.exp(-((t-T(4,104))/.35)**2);mu*=du[:,None]
-x=mu*.78+fx*.95;x*=(np.clip(t/.03,0,1)*np.clip((D-t)/.5,0,1))[:,None];x=np.tanh(x*1.5);x*=.89/abs(x).max()
+x=mu*.78+fx*.95;x*=(np.clip(t/.03,0,1)*np.clip((D-t)/.5,0,1))[:,None];x=np.tanh(x*2.4);x*=.89/abs(x).max()
 wavfile.write(sys.argv[1] if len(sys.argv)>1 else 'ton.wav',SR,(x*32767).astype(np.int16));print('Ton',round(D,2),'s, RMS',[round(float(20*np.log10(np.sqrt((x[int(ST[s]*SR):int((ST[s]+k/24)*SR)]**2).mean())+1e-9)),1) for s,k in PLAN])

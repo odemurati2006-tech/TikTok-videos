@@ -1,1 +1,1 @@
-groesse=0.25 spp=6 schritt=2 szenen=alle name=vorschau
+groesse=0.25 spp=6 schritt=2 szenen=alle name=vorschau2
